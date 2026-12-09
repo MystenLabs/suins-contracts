@@ -2,6 +2,7 @@ use anyhow::Context;
 use clap::Parser;
 use move_core_types::language_storage::StructTag;
 use prometheus::Registry;
+use reqwest::header::{HeaderName, HeaderValue};
 use std::net::SocketAddr;
 use sui_indexer_alt_framework::ingestion::ingestion_client::IngestionClientArgs;
 use sui_indexer_alt_framework::ingestion::streaming_client::StreamingClientArgs;
@@ -42,6 +43,12 @@ struct Args {
     #[clap(env, long)]
     remote_store_gcs: Option<String>,
 
+    /// GCP project to bill for reads from `remote_store_gcs`. Required when the bucket is
+    /// requester-pays: it is sent as the `x-goog-user-project` header, without which GCS
+    /// rejects every read with `UserProjectMissing`.
+    #[clap(env, long, requires = "remote_store_gcs")]
+    remote_store_gcs_project_id: Option<HeaderValue>,
+
     /// Optional registry table id override, defaulted to Sui mainnet name service registry table id.
     #[clap(env, long, default_value = MAINNET_REGISTRY_ID)]
     registry_id: SuiAddress,
@@ -70,6 +77,7 @@ async fn main() -> Result<(), anyhow::Error> {
         metrics_address,
         remote_store_url,
         remote_store_gcs,
+        remote_store_gcs_project_id,
         database_url,
         registry_id,
         subdomain_wrapper_type,
@@ -100,15 +108,11 @@ async fn main() -> Result<(), anyhow::Error> {
         store,
         indexer_args,
         ClientArgs {
-            ingestion: IngestionClientArgs {
+            ingestion: ingestion_client_args(
                 remote_store_url,
                 remote_store_gcs,
-                local_ingestion_path: None,
-                rpc_api_url: None,
-                rpc_username: None,
-                rpc_password: None,
-                ..Default::default()
-            },
+                remote_store_gcs_project_id,
+            ),
             streaming,
         },
         IngestionConfig::default(),
@@ -130,9 +134,34 @@ async fn main() -> Result<(), anyhow::Error> {
     Ok(())
 }
 
+/// Arguments for the client that fetches checkpoints from the remote store.
+fn ingestion_client_args(
+    remote_store_url: Option<Url>,
+    remote_store_gcs: Option<String>,
+    remote_store_gcs_project_id: Option<HeaderValue>,
+) -> IngestionClientArgs {
+    let remote_store_headers = remote_store_gcs_project_id
+        .map(|project_id| (HeaderName::from_static("x-goog-user-project"), project_id))
+        .into_iter()
+        .collect();
+
+    IngestionClientArgs {
+        remote_store_url,
+        remote_store_gcs,
+        remote_store_headers,
+        local_ingestion_path: None,
+        rpc_api_url: None,
+        rpc_username: None,
+        rpc_password: None,
+        ..Default::default()
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+    use clap::error::ErrorKind;
+    use clap::CommandFactory;
 
     fn base_args() -> Vec<&'static str> {
         vec![
@@ -166,5 +195,88 @@ mod tests {
             Some("https://checkpoints.testnet.sui.io/")
         );
         assert_eq!(args.remote_store_gcs, None);
+    }
+
+    /// The ingestion client arguments the indexer builds from a command line.
+    fn ingestion_args(remote_store_args: &[&'static str]) -> IngestionClientArgs {
+        let mut argv = base_args();
+        argv.extend(remote_store_args);
+        let args = Args::try_parse_from(argv).unwrap();
+        ingestion_client_args(
+            args.remote_store_url,
+            args.remote_store_gcs,
+            args.remote_store_gcs_project_id,
+        )
+    }
+
+    #[test]
+    fn configured_remote_store_is_the_ingestion_source() {
+        let gcs = ingestion_args(&["--remote-store-gcs", "mysten-mainnet-checkpoints-use4"]);
+        assert_eq!(
+            gcs.remote_store_gcs.as_deref(),
+            Some("mysten-mainnet-checkpoints-use4")
+        );
+        assert_eq!(gcs.remote_store_url, None);
+
+        let url = ingestion_args(&["--remote-store-url", "https://checkpoints.testnet.sui.io/"]);
+        assert_eq!(
+            url.remote_store_url.as_ref().map(Url::as_str),
+            Some("https://checkpoints.testnet.sui.io/")
+        );
+        assert_eq!(url.remote_store_gcs, None);
+    }
+
+    /// GCS rejects reads from a requester-pays bucket with `400 UserProjectMissing` unless
+    /// the request names the project to bill.
+    #[test]
+    fn gcs_project_id_is_sent_as_the_billing_project_header() {
+        let ingestion = ingestion_args(&[
+            "--remote-store-gcs",
+            "mysten-mainnet-checkpoints-use4",
+            "--remote-store-gcs-project-id",
+            "billing-project",
+        ]);
+        assert_eq!(
+            ingestion.remote_store_headers,
+            vec![(
+                HeaderName::from_static("x-goog-user-project"),
+                HeaderValue::from_static("billing-project"),
+            )]
+        );
+    }
+
+    #[test]
+    fn no_billing_project_header_is_sent_by_default() {
+        let ingestion = ingestion_args(&["--remote-store-gcs", "mysten-mainnet-checkpoints-use4"]);
+        assert_eq!(ingestion.remote_store_headers, vec![]);
+    }
+
+    #[test]
+    fn gcs_project_id_requires_a_gcs_bucket() {
+        let mut argv = base_args();
+        argv.extend([
+            "--remote-store-url",
+            "https://checkpoints.mainnet.sui.io/",
+            "--remote-store-gcs-project-id",
+            "billing-project",
+        ]);
+        let error = Args::try_parse_from(argv)
+            .err()
+            .expect("a billing project without a GCS bucket must be rejected");
+        assert_eq!(error.kind(), ErrorKind::MissingRequiredArgument);
+    }
+
+    /// The deployment sets the billing project through this variable.
+    #[test]
+    fn gcs_project_id_is_read_from_its_environment_variable() {
+        let command = Args::command();
+        let argument = command
+            .get_arguments()
+            .find(|argument| argument.get_long() == Some("remote-store-gcs-project-id"))
+            .expect("--remote-store-gcs-project-id is defined");
+        assert_eq!(
+            argument.get_env().and_then(|name| name.to_str()),
+            Some("REMOTE_STORE_GCS_PROJECT_ID")
+        );
     }
 }

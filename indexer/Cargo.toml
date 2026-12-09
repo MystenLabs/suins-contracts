@@ -34,6 +34,7 @@ diesel = { version = "2.3", features = [
 ] }
 diesel-async = { version = "0.9", features = ["bb8", "postgres"] }
 diesel_migrations = "2.3"
+reqwest = { version = "0.12", default-features = false }
 url = "2.5.4"
 
 [dev-dependencies]
