@@ -14,7 +14,6 @@ use sui_types::base_types::SuiAddress;
 use suins_indexer::handlers::domain_handler::DomainHandler;
 
 use suins_indexer::MAINNET_REGISTRY_ID;
-use suins_indexer::MAINNET_REMOTE_STORE_URL;
 use suins_indexer::MIGRATIONS;
 use url::Url;
 
@@ -33,9 +32,9 @@ struct Args {
         default_value = "postgres://postgres:postgrespw@localhost:5432/suins"
     )]
     database_url: Url,
-    /// Checkpoint remote store URL, defaulted to Sui mainnet remote store.
+    /// Checkpoint remote store URL.
     /// Mutually exclusive with remote_store_gcs.
-    #[clap(env, long, default_value = MAINNET_REMOTE_STORE_URL)]
+    #[clap(env, long)]
     remote_store_url: Option<Url>,
 
     /// GCS bucket name for checkpoint access (preferred over remote_store_url for lower latency).
@@ -129,4 +128,43 @@ async fn main() -> Result<(), anyhow::Error> {
 
     s_indexer.attach(s_metrics).main().await?;
     Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn base_args() -> Vec<&'static str> {
+        vec![
+            "suins-indexer",
+            "--subdomain-wrapper-type",
+            "0x2::suins::SubDomainRegistration",
+            "--name-record-type",
+            "0x2::suins::NameRecord",
+        ]
+    }
+
+    #[test]
+    fn remote_store_gcs_leaves_remote_store_url_unset() {
+        let mut argv = base_args();
+        argv.extend(["--remote-store-gcs", "mysten-mainnet-checkpoints-use4"]);
+        let args = Args::try_parse_from(argv).unwrap();
+        assert_eq!(args.remote_store_url, None);
+        assert_eq!(
+            args.remote_store_gcs.as_deref(),
+            Some("mysten-mainnet-checkpoints-use4")
+        );
+    }
+
+    #[test]
+    fn remote_store_url_can_be_configured_explicitly() {
+        let mut argv = base_args();
+        argv.extend(["--remote-store-url", "https://checkpoints.testnet.sui.io/"]);
+        let args = Args::try_parse_from(argv).unwrap();
+        assert_eq!(
+            args.remote_store_url.as_ref().map(Url::as_str),
+            Some("https://checkpoints.testnet.sui.io/")
+        );
+        assert_eq!(args.remote_store_gcs, None);
+    }
 }
