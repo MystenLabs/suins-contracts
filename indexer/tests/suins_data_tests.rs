@@ -17,8 +17,10 @@ use sui_pg_db::Db;
 use sui_pg_db::DbArgs;
 use sui_storage::blob::Blob;
 use sui_types::base_types::SuiAddress;
+use sui_types::crypto::{MLDSA65SuiSignature, SignatureScheme, SuiSignatureInner};
 use sui_types::full_checkpoint_content::Checkpoint;
 use sui_types::full_checkpoint_content::CheckpointData;
+use sui_types::signature::GenericSignature;
 use sui_types::transaction::{Transaction, TransactionDataAPI, TransactionExpiration};
 use suins_indexer::handlers::domain_handler::DomainHandler;
 use suins_indexer::MIGRATIONS;
@@ -39,6 +41,24 @@ async fn decodes_transaction_validity_expiration() {
         transaction.transaction_data().expiration(),
         TransactionExpiration::Validity { .. }
     ));
+}
+
+#[test]
+fn decodes_mldsa65_signed_transaction() {
+    let fixture: Transaction = bcs::from_bytes(include_bytes!(
+        "data/mainnet-checkpoint-330185168-transaction-5.bcs"
+    ))
+    .unwrap();
+
+    let mut raw_sig = vec![0u8; MLDSA65SuiSignature::LENGTH];
+    raw_sig[0] = SignatureScheme::MLDSA65.flag();
+    let sig: GenericSignature = bcs::from_bytes(&bcs::to_bytes(&raw_sig).unwrap()).unwrap();
+    assert!(sig.is_mldsa65());
+
+    let tx = Transaction::from_generic_sig_data(fixture.transaction_data().clone(), vec![sig]);
+    let decoded: Transaction = bcs::from_bytes(&bcs::to_bytes(&tx).unwrap()).unwrap();
+    assert_eq!(decoded.tx_signatures().len(), 1);
+    assert!(decoded.tx_signatures()[0].is_mldsa65());
 }
 
 /// For our test policy, we have a few checkpoints that contain some data additions, deletions, replacements
