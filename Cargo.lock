@@ -7595,6 +7595,7 @@ dependencies = [
  "insta",
  "move-core-types",
  "prometheus",
+ "reqwest",
  "serde",
  "serde_json",
  "sqlx",
