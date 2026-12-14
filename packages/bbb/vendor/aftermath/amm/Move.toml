@@ -2,13 +2,12 @@
 # packages/amm/amm at 82ec9858667343f35528f0e0ea7cd759249b2b18. See ../README.md.
 #
 # Changed from upstream:
-# - `published-at` is AMM v5 instead of v2.
-# - ProtocolFeeVault comes from the upstream repo instead of a sibling directory.
+# - `published-at` is AMM v6 instead of v2.
 
 [package]
 name = "AftermathAmm"
 version = "0.0.1"
-published-at = "0x93056cd889839d7186498c5e86d3087cb79dacb08ae0e18b9b2c42ebe06d7be7"
+published-at = "0xe52057ba34734150ec14b6be4c7710a2ddf46dae5a962333617cf5cba8f8b9cf"
 
 [dependencies.Sui]
 git = "https://github.com/MystenLabs/sui.git"
@@ -16,9 +15,7 @@ subdir = "crates/sui-framework/packages/sui-framework"
 rev = "framework/mainnet"
 
 [dependencies.ProtocolFeeVault]
-git = "https://github.com/AftermathFinance/move-interfaces.git"
-subdir = "packages/amm/amm-protocol-fee-vault"
-rev = "82ec9858667343f35528f0e0ea7cd759249b2b18"
+local = "../amm-protocol-fee-vault/"
 
 [dependencies.AmmMath]
 local = "../amm-math/"

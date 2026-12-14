@@ -1,0 +1,41 @@
+# Vendored from https://github.com/AftermathFinance/move-interfaces,
+# packages/amm/amm-protocol-fee-vault at 82ec9858667343f35528f0e0ea7cd759249b2b18.
+# See ../README.md.
+#
+# Changed from upstream:
+# - `published-at` is protocol fee vault v2 instead of v1, the version AMM v6 links.
+# - InsuranceFund, ReferralVault, Treasury and utilities come from the upstream repo
+#   instead of sibling directories.
+
+[package]
+name = "ProtocolFeeVault"
+version = "0.0.1"
+published-at = "0xaead64e3b3cc7972ba86396df07066c90176f42c6aea53b6df0d8ab11007ece2"
+
+[dependencies.Sui]
+git = "https://github.com/MystenLabs/sui.git"
+subdir = "crates/sui-framework/packages/sui-framework"
+rev = "framework/mainnet"
+
+[dependencies.InsuranceFund]
+git = "https://github.com/AftermathFinance/move-interfaces.git"
+subdir = "packages/amm/amm-insurance-fund"
+rev = "82ec9858667343f35528f0e0ea7cd759249b2b18"
+
+[dependencies.ReferralVault]
+git = "https://github.com/AftermathFinance/move-interfaces.git"
+subdir = "packages/amm/amm-referral-vault"
+rev = "82ec9858667343f35528f0e0ea7cd759249b2b18"
+
+[dependencies.Treasury]
+git = "https://github.com/AftermathFinance/move-interfaces.git"
+subdir = "packages/amm/amm-treasury"
+rev = "82ec9858667343f35528f0e0ea7cd759249b2b18"
+
+[dependencies.utilities]
+git = "https://github.com/AftermathFinance/move-interfaces.git"
+subdir = "packages/utility/utilities"
+rev = "82ec9858667343f35528f0e0ea7cd759249b2b18"
+
+[addresses]
+protocol_fee_vault = "0x2d9316f1f1a95f6d7c85a4e690ef7c359e6649773ef2c37ad7d9857adb6bef06"
