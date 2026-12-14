@@ -7,7 +7,7 @@ version = 4
 [pinned.mainnet.AftermathAmm]
 source = { local = "vendor/aftermath/amm" }
 use_environment = "mainnet"
-manifest_digest = "42926ADA0D9625FC993BF3AEF28816CD3D53A3ED7364A4D57A1FD1CD385C1177"
+manifest_digest = "8DB5FECBA8D984517EB6991663D78330A64FE7B3636CB42E2DC9D306A50715D8"
 deps = { AmmMath = "AmmMath", ProtocolFeeVault = "ProtocolFeeVault", Sui = "Sui_1" }
 
 [pinned.mainnet.AmmMath]
@@ -34,14 +34,20 @@ use_environment = "mainnet"
 manifest_digest = "E41BBD67BE8940D26C79D78B028477EF5B33BA217A1282C78ACB344CF8A5ECF6"
 deps = { std = "MoveStdlib", sui = "Sui" }
 
+[pinned.mainnet.MoveSTL_1]
+source = { git = "https://github.com/CetusProtocol/move-stl.git", subdir = ".", rev = "1afee02902fae750643e5a9d5c7e64932f24ca67" }
+use_environment = "mainnet"
+manifest_digest = "E41BBD67BE8940D26C79D78B028477EF5B33BA217A1282C78ACB344CF8A5ECF6"
+deps = { std = "MoveStdlib", sui = "Sui" }
+
 [pinned.mainnet.MoveStdlib]
-source = { git = "https://github.com/MystenLabs/sui.git", subdir = "crates/sui-framework/packages/move-stdlib", rev = "d50b78880fdacb1bbde92e6974ed71a7650c1090" }
+source = { git = "https://github.com/MystenLabs/sui.git", subdir = "crates/sui-framework/packages/move-stdlib", rev = "cbf2866c044d68c65e9f21cf8c1099797c5b27ac" }
 use_environment = "mainnet"
 manifest_digest = "C4FE4C91DE74CBF223B2E380AE40F592177D21870DC2D7EB6227D2D694E05363"
 deps = {}
 
 [pinned.mainnet.MoveStdlib_1]
-source = { git = "https://github.com/MystenLabs/sui.git", subdir = "crates/sui-framework/packages/move-stdlib", rev = "e83d69069e4023cce4a2dcde2b9c74384418fee1" }
+source = { git = "https://github.com/MystenLabs/sui.git", subdir = "crates/sui-framework/packages/move-stdlib", rev = "f396059cfb6f6515a7c11bba22166d1fe233f28b" }
 use_environment = "mainnet"
 manifest_digest = "C4FE4C91DE74CBF223B2E380AE40F592177D21870DC2D7EB6227D2D694E05363"
 deps = {}
@@ -53,9 +59,9 @@ manifest_digest = "C4FE4C91DE74CBF223B2E380AE40F592177D21870DC2D7EB6227D2D694E05
 deps = {}
 
 [pinned.mainnet.ProtocolFeeVault]
-source = { git = "https://github.com/AftermathFinance/move-interfaces.git", subdir = "packages/amm/amm-protocol-fee-vault", rev = "82ec9858667343f35528f0e0ea7cd759249b2b18" }
+source = { local = "vendor/aftermath/amm-protocol-fee-vault" }
 use_environment = "mainnet"
-manifest_digest = "FCD0F8632A0963C70425171191ED565DF07097524C575155F7F7C8539B09F890"
+manifest_digest = "225E75BD51C011A010C7D508D0BA77B2737F6CCECB0238856FD595A60BAA579F"
 deps = { InsuranceFund = "InsuranceFund", ReferralVault = "ReferralVault", Sui = "Sui_1", Treasury = "Treasury", utilities = "utilities" }
 
 [pinned.mainnet.Pyth]
@@ -77,13 +83,13 @@ manifest_digest = "BA49968BFF7C4A4D9F013B59535CF8B89D935A7C6D63C121606B1FE844829
 deps = { Sui = "Sui_1" }
 
 [pinned.mainnet.Sui]
-source = { git = "https://github.com/MystenLabs/sui.git", subdir = "crates/sui-framework/packages/sui-framework", rev = "d50b78880fdacb1bbde92e6974ed71a7650c1090" }
+source = { git = "https://github.com/MystenLabs/sui.git", subdir = "crates/sui-framework/packages/sui-framework", rev = "cbf2866c044d68c65e9f21cf8c1099797c5b27ac" }
 use_environment = "mainnet"
 manifest_digest = "CD547CB1ACCE0880C835DAED2D8FFCB91D56C833AE5240D3AA5B918398263195"
 deps = { MoveStdlib = "MoveStdlib" }
 
 [pinned.mainnet.Sui_1]
-source = { git = "https://github.com/MystenLabs/sui.git", subdir = "crates/sui-framework/packages/sui-framework", rev = "e83d69069e4023cce4a2dcde2b9c74384418fee1" }
+source = { git = "https://github.com/MystenLabs/sui.git", subdir = "crates/sui-framework/packages/sui-framework", rev = "f396059cfb6f6515a7c11bba22166d1fe233f28b" }
 use_environment = "mainnet"
 manifest_digest = "CD547CB1ACCE0880C835DAED2D8FFCB91D56C833AE5240D3AA5B918398263195"
 deps = { MoveStdlib = "MoveStdlib_1" }
@@ -113,16 +119,16 @@ manifest_digest = "0D766A0380B75080707CFA6099AF469A2E502B0D9DC334A9E9983B391C555
 deps = { Sui = "Sui_2" }
 
 [pinned.mainnet.cetusclmm]
-source = { git = "https://github.com/CetusProtocol/cetus-clmm-interface.git", subdir = "sui/cetus_clmm", rev = "7c7fe811118e268f7118c315850fa0973b0e9467" }
+source = { git = "https://github.com/CetusProtocol/cetus-clmm-interface.git", subdir = "sui/cetus_clmm", rev = "5e762306e6402304bfe1749ca6f80399cb92aa0f" }
 use_environment = "mainnet"
-manifest_digest = "DD4727D5703A9BFB95E2A029C6431919AE8B80E5945882E878E7FA2BAFB456BD"
+manifest_digest = "80C36329693A915DCB2833E5B20AC6DC52D1C6434C21245CB7FB70B39D2956FA"
 deps = { integer_mate = "IntegerMate", move_stl = "MoveSTL", std = "MoveStdlib", sui = "Sui" }
 
 [pinned.mainnet.suins_bbb]
 source = { root = true }
 use_environment = "mainnet"
-manifest_digest = "2B64E22B0CDFE408545CF6B4014833FCF4197A33F1F655D500530B675C101AB4"
-deps = { amm = "AftermathAmm", cetusclmm = "cetusclmm", insurance_fund = "InsuranceFund", protocol_fee_vault = "ProtocolFeeVault", pyth = "Pyth", pyth_pro_compatible = "PythProCompatible", referral_vault = "ReferralVault", std = "MoveStdlib", sui = "Sui", treasury = "Treasury" }
+manifest_digest = "EFC35066B21E69EA5D07C3E3E4DB42F51E3E4D0712AE83FC89D72ECA1FC5C6EA"
+deps = { amm = "AftermathAmm", cetusclmm = "cetusclmm", insurance_fund = "InsuranceFund", move_stl = "MoveSTL_1", protocol_fee_vault = "ProtocolFeeVault", pyth = "Pyth", pyth_pro_compatible = "PythProCompatible", referral_vault = "ReferralVault", std = "MoveStdlib", sui = "Sui", treasury = "Treasury" }
 
 [pinned.mainnet.utilities]
 source = { git = "https://github.com/AftermathFinance/move-interfaces.git", subdir = "packages/utility/utilities", rev = "82ec9858667343f35528f0e0ea7cd759249b2b18" }
