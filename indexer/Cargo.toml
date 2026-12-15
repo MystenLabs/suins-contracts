@@ -15,13 +15,13 @@ serde_json = "1.0.140"
 bcs = "0.1.6"
 tempfile = "3.20.0"
 
-sui-indexer-alt-framework = { git = "https://github.com/MystenLabs/sui.git", rev = "dea419e6261ad8acfa94b580d45069d88f2fba07" }
-sui-name-service = { git = "https://github.com/MystenLabs/sui.git", rev = "dea419e6261ad8acfa94b580d45069d88f2fba07" }
-sui-indexer-alt-metrics = { git = "https://github.com/MystenLabs/sui.git", rev = "dea419e6261ad8acfa94b580d45069d88f2fba07" }
-telemetry-subscribers = { git = "https://github.com/MystenLabs/sui.git", rev = "dea419e6261ad8acfa94b580d45069d88f2fba07" }
-sui-pg-db = { git = "https://github.com/MystenLabs/sui.git", rev = "dea419e6261ad8acfa94b580d45069d88f2fba07" }
-move-core-types = { git = "https://github.com/MystenLabs/sui.git", rev = "dea419e6261ad8acfa94b580d45069d88f2fba07" }
-sui-types = { git = "https://github.com/MystenLabs/sui.git", rev = "dea419e6261ad8acfa94b580d45069d88f2fba07" }
+sui-indexer-alt-framework = { git = "https://github.com/MystenLabs/sui.git", rev = "a303423c935923b65499483aaf0a6c53b376cf37" }
+sui-name-service = { git = "https://github.com/MystenLabs/sui.git", rev = "a303423c935923b65499483aaf0a6c53b376cf37" }
+sui-indexer-alt-metrics = { git = "https://github.com/MystenLabs/sui.git", rev = "a303423c935923b65499483aaf0a6c53b376cf37" }
+telemetry-subscribers = { git = "https://github.com/MystenLabs/sui.git", rev = "a303423c935923b65499483aaf0a6c53b376cf37" }
+sui-pg-db = { git = "https://github.com/MystenLabs/sui.git", rev = "a303423c935923b65499483aaf0a6c53b376cf37" }
+move-core-types = { git = "https://github.com/MystenLabs/sui.git", rev = "a303423c935923b65499483aaf0a6c53b376cf37" }
+sui-types = { git = "https://github.com/MystenLabs/sui.git", rev = "a303423c935923b65499483aaf0a6c53b376cf37" }
 prometheus = "0.14"
 
 clap = { version = "4.5.37", features = ["env"] }
@@ -38,7 +38,7 @@ reqwest = { version = "0.12", default-features = false }
 url = "2.5.4"
 
 [dev-dependencies]
-sui-storage = { git = "https://github.com/MystenLabs/sui.git", rev = "dea419e6261ad8acfa94b580d45069d88f2fba07" }
+sui-storage = { git = "https://github.com/MystenLabs/sui.git", rev = "a303423c935923b65499483aaf0a6c53b376cf37" }
 sqlx = { version = "0.8.3", features = ["runtime-tokio", "postgres", "chrono"] }
 fastcrypto = { git = "https://github.com/MystenLabs/fastcrypto", rev = "d79dac236671980f20308b621b15264a4fa2ec16" }
 insta = { version = "1.43.1", features = ["json"] }
